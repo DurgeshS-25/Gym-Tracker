@@ -14,6 +14,8 @@ type AuthState = {
   profile: Profile | null
   /** True until we know whether there's a session (and its profile). */
   loading: boolean
+  /** Set when the profiles query itself failed (RLS, grants, network). */
+  profileError: string | null
   refreshProfile: () => Promise<Profile | null>
   signOut: () => Promise<void>
 }
@@ -25,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionLoaded, setSessionLoaded] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [profileLoadedFor, setProfileLoadedFor] = useState<string | null>(null)
+  const [profileError, setProfileError] = useState<string | null>(null)
 
   const userId = session?.user.id ?? null
 
@@ -50,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq('id', id)
       .maybeSingle()
     if (error) console.error('Failed to load profile', error)
+    setProfileError(error ? error.message : null)
     return (data as Profile | null) ?? null
   }, [])
 
@@ -85,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loading = !sessionLoaded || (userId !== null && profileLoadedFor !== userId)
 
   return (
-    <AuthContext.Provider value={{ session, profile, loading, refreshProfile, signOut }}>
+    <AuthContext.Provider value={{ session, profile, loading, profileError, refreshProfile, signOut }}>
       {children}
     </AuthContext.Provider>
   )

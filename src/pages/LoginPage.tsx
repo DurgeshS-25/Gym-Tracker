@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { setPasswordUrl, supabase } from '../lib/supabase'
+import { initialUrlAuthError, setPasswordUrl, supabase } from '../lib/supabase'
 import { friendlyAuthError } from '../lib/authErrors'
 
 export default function LoginPage() {
@@ -11,7 +11,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(initialUrlAuthError)
   const [info, setInfo] = useState<string | null>(null)
 
   async function onSubmit(e: FormEvent) {

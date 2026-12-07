@@ -185,3 +185,15 @@ grant update (display_name) on public.profiles to authenticated;
 --   create policy "members only" on public.workouts
 --     for all to authenticated
 --     using (public.is_member()) with check (public.is_member());
+
+-- -----------------------------------------------------------------------------
+-- 5. Backfill: profiles for any auth users created before this script ran.
+--    Safe to re-run.
+-- -----------------------------------------------------------------------------
+insert into public.profiles (id, email, display_name, password_set)
+select u.id,
+       lower(u.email),
+       initcap(split_part(u.email, '@', 1)),
+       (u.encrypted_password is not null and u.encrypted_password <> '')
+from auth.users u
+on conflict (id) do nothing;

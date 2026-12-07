@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from './AuthProvider'
 
@@ -10,13 +9,27 @@ export function FullScreenSpinner() {
   )
 }
 
-/** A session exists but there's no profiles row: not one of us. Sign out. */
-function NotAMember() {
-  const { signOut } = useAuth()
-  useEffect(() => {
-    signOut()
-  }, [signOut])
-  return <FullScreenSpinner />
+/** Signed in, but no profiles row came back. Say why instead of bouncing to /login. */
+function NoProfile() {
+  const { session, profileError, signOut } = useAuth()
+  return (
+    <main className="auth-screen">
+      <h1>Account not ready</h1>
+      <div className="card">
+        <p>
+          You’re signed in as <strong>{session?.user.email}</strong>, but no profile was found for
+          this account.
+        </p>
+        <p className="muted small">
+          {profileError
+            ? `Profile query failed: ${profileError}`
+            : 'The profiles row is missing. Run the backfill at the bottom of the migration SQL in Supabase, then reload.'}
+        </p>
+        <button type="button" onClick={() => window.location.reload()}>Reload</button>
+        <button type="button" className="link" onClick={signOut}>Log out</button>
+      </div>
+    </main>
+  )
 }
 
 /**
@@ -29,7 +42,7 @@ export function RequireAuth() {
 
   if (loading) return <FullScreenSpinner />
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  if (!profile) return <NotAMember />
+  if (!profile) return <NoProfile />
   if (!profile.password_set) return <Navigate to="/set-password" replace />
   return <Outlet />
 }
