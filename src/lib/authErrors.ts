@@ -28,8 +28,16 @@ export function friendlyAuthError(error: AuthError | Error | null | undefined): 
   if (/email not confirmed/i.test(msg)) {
     return 'Your email isn’t confirmed yet. Open the link we sent to your Gmail.'
   }
+  const code = 'code' in error ? (error as AuthError).code : undefined
+  if (code === 'over_email_send_rate_limit' || /email rate limit/i.test(msg)) {
+    return 'Supabase’s hourly email limit was reached. Try again in up to an hour, or use the newest link already in your Gmail.'
+  }
+  const wait = msg.match(/after (\d+) seconds?/i)
+  if (wait) {
+    return `Please wait ${wait[1]} seconds before requesting another email.`
+  }
   if (status === 429 || /rate limit|too many|for security purposes/i.test(msg)) {
-    return 'Too many attempts. Wait a minute and try again.'
+    return 'Too many attempts. Wait a few minutes and try again.'
   }
   if (/should be different/i.test(msg)) {
     return 'Choose a password different from your current one.'
