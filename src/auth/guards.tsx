@@ -23,7 +23,7 @@ function NoProfile() {
         <p className="muted small">
           {profileError
             ? `Profile query failed: ${profileError}`
-            : 'The profiles row is missing. Run the backfill at the bottom of the migration SQL in Supabase, then reload.'}
+            : 'The profiles row is missing. Run supabase/migrations/0002_ensure_profile.sql in Supabase, then reload.'}
         </p>
         <button type="button" onClick={() => window.location.reload()}>Reload</button>
         <button type="button" className="link" onClick={signOut}>Log out</button>

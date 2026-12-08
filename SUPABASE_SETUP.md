@@ -18,6 +18,10 @@ This creates:
 - RLS: only users who have a `profiles` row can read profiles. Use `public.is_member()` on
   every future table.
 
+3. Then paste and run `supabase/migrations/0002_ensure_profile.sql`. It adds `ensure_my_profile()`,
+   which the app calls to create a missing `profiles` row for an allow-listed user, and it
+   re-installs the signup trigger.
+
 To change who's allowed later: `insert into allowed_emails values ('new@gmail.com');`
 (or `delete from ...`) in the SQL editor.
 

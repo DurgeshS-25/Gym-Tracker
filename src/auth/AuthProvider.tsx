@@ -47,11 +47,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const fetchProfile = useCallback(async (id: string) => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id, email, display_name, password_set')
-      .eq('id', id)
-      .maybeSingle()
+    const query = () =>
+      supabase
+        .from('profiles')
+        .select('id, email, display_name, password_set')
+        .eq('id', id)
+        .maybeSingle()
+
+    let { data, error } = await query()
+
+    // No row (signup trigger didn't run): ask the DB to create it, then retry.
+    if (!error && !data) {
+      const { error: rpcError } = await supabase.rpc('ensure_my_profile')
+      if (rpcError) {
+        console.error('ensure_my_profile failed', rpcError)
+        setProfileError(`Could not create profile: ${rpcError.message}`)
+        return null
+      }
+      ;({ data, error } = await query())
+    }
+
     if (error) console.error('Failed to load profile', error)
     setProfileError(error ? error.message : null)
     return (data as Profile | null) ?? null
