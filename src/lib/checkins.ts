@@ -81,14 +81,23 @@ function friendly(error: PostgrestError): string {
 
 /** Both users' check-ins between two dates (inclusive), newest first. */
 export async function fetchCheckins(from: ISODate, to: ISODate): Promise<Checkin[]> {
-  const { data, error } = await supabase
-    .from('checkins')
-    .select('*')
-    .gte('checkin_date', from)
-    .lte('checkin_date', to)
-    .order('checkin_date', { ascending: false })
-  if (error) throw new CheckinError(`Couldn’t load check-ins: ${error.message}`)
-  return data
+  // Supabase returns at most 1000 rows per request, so page through. (Two people
+  // → ~730 rows a year, so this only loops for multi-year history.)
+  const PAGE = 1000
+  const all: Checkin[] = []
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await supabase
+      .from('checkins')
+      .select('*')
+      .gte('checkin_date', from)
+      .lte('checkin_date', to)
+      .order('checkin_date', { ascending: false })
+      .order('id')
+      .range(start, start + PAGE - 1)
+    if (error) throw new CheckinError(`Couldn’t load check-ins: ${error.message}`)
+    all.push(...data)
+    if (data.length < PAGE) return all
+  }
 }
 
 /** Per-day me / partner / both / none for a range (max 400 days). */
