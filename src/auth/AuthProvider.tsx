@@ -1,13 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
+import type { Profile } from '../lib/database.types'
 
-export type Profile = {
-  id: string
-  email: string
-  display_name: string
-  password_set: boolean
-}
+export type { Profile }
 
 type AuthState = {
   session: Session | null
@@ -50,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const query = () =>
       supabase
         .from('profiles')
-        .select('id, email, display_name, password_set')
+        .select('*')
         .eq('id', id)
         .maybeSingle()
 
@@ -69,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (error) console.error('Failed to load profile', error)
     setProfileError(error ? error.message : null)
-    return (data as Profile | null) ?? null
+    return data ?? null
   }, [])
 
   useEffect(() => {

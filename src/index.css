@@ -1,79 +1,97 @@
-:root {
-  color-scheme: dark;
-  --bg: #0f1115;
-  --card: #181b22;
-  --border: #2a2f3a;
-  --text: #eef0f4;
-  --muted: #9aa3b2;
-  --accent: #4ade80;
-  --accent-text: #0b1a10;
-  --error: #f87171;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-}
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100dvh; }
-h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
-p { margin: 0; line-height: 1.45; }
+@import "tailwindcss";
 
-.auth-screen, .page {
-  max-width: 420px;
-  margin: 0 auto;
-  padding: max(2.5rem, env(safe-area-inset-top)) 1.25rem 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+/* Expose the app's colors as Tailwind classes: bg-card, text-muted, border-border, bg-accent... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-error: var(--error);
 }
-.card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; color: var(--muted); }
-input {
-  font-size: 16px; /* avoids iOS zoom on focus */
-  padding: 0.8rem 0.9rem;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-}
-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-button, .button {
-  font: inherit;
-  font-weight: 600;
-  padding: 0.85rem;
-  border: 0;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-text);
-  cursor: pointer;
-  text-align: center;
-  text-decoration: none;
+/* Original hand-written styles (auth screens). Kept in a layer so Tailwind
+   utility classes always win over these element defaults. */
+@layer components {
+  :root {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --card: #181b22;
+    --border: #2a2f3a;
+    --text: #eef0f4;
+    --muted: #9aa3b2;
+    --accent: #4ade80;
+    --accent-text: #0b1a10;
+    --error: #f87171;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; }
+  h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
+  p { margin: 0; line-height: 1.45; }
+
+  .auth-screen, .page {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: max(2.5rem, env(safe-area-inset-top)) 1.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; color: var(--muted); }
+  input {
+    font-size: 16px; /* avoids iOS zoom on focus */
+    padding: 0.8rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  button, .button {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.85rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-text);
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  button:disabled { opacity: 0.6; cursor: default; }
+  button.link { background: none; color: var(--muted); padding: 0.25rem; font-weight: 500; }
+  .secondary-link { color: var(--accent); text-align: center; text-decoration: none; padding: 0.5rem; }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 0.85rem; }
+  .error { color: var(--error); font-size: 0.9rem; }
+  .info { color: var(--accent); font-size: 0.9rem; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; }
+
+  .center-screen { min-height: 100dvh; display: grid; place-items: center; }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 }
-button:disabled { opacity: 0.6; cursor: default; }
-button.link { background: none; color: var(--muted); padding: 0.25rem; font-weight: 500; }
-.secondary-link { color: var(--accent); text-align: center; text-decoration: none; padding: 0.5rem; }
-
-.muted { color: var(--muted); }
-.small { font-size: 0.85rem; }
-.error { color: var(--error); font-size: 0.9rem; }
-.info { color: var(--accent); font-size: 0.9rem; }
-
-.topbar { display: flex; justify-content: space-between; align-items: center; }
-
-.center-screen { min-height: 100dvh; display: grid; place-items: center; }
-.spinner {
-  width: 32px; height: 32px;
-  border: 3px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
